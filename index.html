@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Studio PRO — 맞춤형 QR 코드 생성기</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1>QR Studio</h1>
+            <span class="badge-pro">PRO</span>
+          </div>
+          <p class="brand-sub">고품질 맞춤형 QR 코드를 즉시 생성하세요</p>
+        </div>
+      </div>
+
+      <button type="button" id="history-toggle-btn" class="btn-history">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+          <path d="M12 7v5l3 2" />
+        </svg>
+        <span>생성 기록</span>
+        <span id="history-count" class="history-count">0</span>
+      </button>
+    </header>
+
+    <!-- Main 2-Column Dashboard -->
+    <main class="dashboard">
+      <!-- Left Panel: Controls -->
+      <section class="panel panel-left">
+        <!-- Mode Tabs -->
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab active" data-tab="url" role="tab" aria-selected="true">URL / 웹링크</button>
+          <button type="button" class="tab" data-tab="wifi" role="tab" aria-selected="false">Wi-Fi</button>
+          <button type="button" class="tab" data-tab="vcard" role="tab" aria-selected="false">연락처 (vCard)</button>
+          <button type="button" class="tab" data-tab="text" role="tab" aria-selected="false">일반 텍스트</button>
+        </div>
+
+        <!-- Tab Panels -->
+        <div class="tab-content">
+          <!-- URL Tab -->
+          <div id="tab-url" class="tab-pane active">
+            <label class="field-label" for="url-input">웹사이트 주소 (URL)</label>
+            <div class="input-with-actions">
+              <input type="url" id="url-input" placeholder="https://example.com" value="https://github.com" autocomplete="off" />
+              <button type="button" id="paste-url-btn" class="icon-btn" title="붙여넣기">📋</button>
+              <button type="button" id="clear-url-btn" class="icon-btn" title="지우기">✕</button>
+            </div>
+            <div class="quick-examples">
+              <span>빠른 예시:</span>
+              <button type="button" class="chip" data-url="https://www.google.com">Google</button>
+              <button type="button" class="chip" data-url="https://www.youtube.com">YouTube</button>
+              <button type="button" class="chip" data-url="https://www.naver.com">Naver</button>
+              <button type="button" class="chip" data-url="https://www.instagram.com">Instagram</button>
+            </div>
+          </div>
+
+          <!-- Wi-Fi Tab -->
+          <div id="tab-wifi" class="tab-pane">
+            <div class="grid-2">
+              <div>
+                <label class="field-label" for="wifi-ssid">네트워크 이름 (SSID)</label>
+                <input type="text" id="wifi-ssid" placeholder="MyWiFi" />
+              </div>
+              <div>
+                <label class="field-label" for="wifi-enc">보안 방식</label>
+                <select id="wifi-enc">
+                  <option value="WPA" selected>WPA / WPA2</option>
+                  <option value="WEP">WEP</option>
+                  <option value="nopass">암호 없음</option>
+                </select>
+              </div>
+            </div>
+            <div class="mt-12">
+              <label class="field-label" for="wifi-pass">비밀번호</label>
+              <input type="text" id="wifi-pass" placeholder="비밀번호 입력" />
+            </div>
+          </div>
+
+          <!-- vCard Tab -->
+          <div id="tab-vcard" class="tab-pane">
+            <div class="grid-2">
+              <div>
+                <label class="field-label" for="vcard-name">이름</label>
+                <input type="text" id="vcard-name" placeholder="홍길동" />
+              </div>
+              <div>
+                <label class="field-label" for="vcard-phone">전화번호</label>
+                <input type="tel" id="vcard-phone" placeholder="010-1234-5678" />
+              </div>
+            </div>
+            <div class="grid-2 mt-12">
+              <div>
+                <label class="field-label" for="vcard-email">이메일</label>
+                <input type="email" id="vcard-email" placeholder="hello@example.com" />
+              </div>
+              <div>
+                <label class="field-label" for="vcard-org">소속 / 회사</label>
+                <input type="text" id="vcard-org" placeholder="QR Studio" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Text Tab -->
+          <div id="tab-text" class="tab-pane">
+            <label class="field-label" for="text-input">텍스트 내용</label>
+            <textarea id="text-input" rows="3" placeholder="QR 코드로 변환할 텍스트를 입력하세요..."></textarea>
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <!-- Design & Styling -->
+        <div class="section-title">
+          <span>🎨 디자인 &amp; 스타일링</span>
+        </div>
+
+        <div class="preset-row">
+          <span class="field-label-inline">컬러 테마:</span>
+          <div class="presets">
+            <button type="button" class="preset-swatch active" data-fg="#000000" data-bg="#ffffff" title="클래식 블랙" style="--fg:#000000;--bg:#ffffff;"></button>
+            <button type="button" class="preset-swatch" data-fg="#4f46e5" data-bg="#eef2ff" title="인디고" style="--fg:#4f46e5;--bg:#eef2ff;"></button>
+            <button type="button" class="preset-swatch" data-fg="#0f172a" data-bg="#f8fafc" title="슬레이트" style="--fg:#0f172a;--bg:#f8fafc;"></button>
+            <button type="button" class="preset-swatch" data-fg="#db2777" data-bg="#fdf2f8" title="네온 핑크" style="--fg:#db2777;--bg:#fdf2f8;"></button>
+            <button type="button" class="preset-swatch" data-fg="#059669" data-bg="#ecfdf5" title="에메랄드" style="--fg:#059669;--bg:#ecfdf5;"></button>
+          </div>
+        </div>
+
+        <div class="grid-2 mt-14">
+          <div>
+            <label class="field-label" for="fg-color">QR 코드 색상</label>
+            <div class="color-box">
+              <input type="color" id="fg-color" value="#000000" />
+              <span id="fg-hex">#000000</span>
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="bg-color">배경 색상</label>
+            <div class="color-box">
+              <input type="color" id="bg-color" value="#ffffff" />
+              <span id="bg-hex">#ffffff</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-16">
+          <div class="slider-header">
+            <label class="field-label" for="size-slider">해상도 크기</label>
+            <span id="size-label" class="size-value">300 x 300 px</span>
+          </div>
+          <input type="range" id="size-slider" min="160" max="360" step="20" value="300" />
+        </div>
+
+        <div class="mt-16">
+          <label class="field-label" for="ecc-select">복구율 (Error Correction)</label>
+          <select id="ecc-select">
+            <option value="L">낮음 (L - 7%)</option>
+            <option value="M" selected>중간 (M - 15%) - 권장</option>
+            <option value="Q">높음 (Q - 25%)</option>
+            <option value="H">최상 (H - 30%) - 로고 삽입 권장</option>
+          </select>
+        </div>
+
+        <div class="mt-16">
+          <label class="field-label">중앙 로고 / 아이콘 삽입 (선택)</label>
+          <div class="logo-upload-row">
+            <label for="logo-input" class="btn-upload">
+              <span>⬆ 이미지 업로드</span>
+              <input type="file" id="logo-input" accept="image/*" hidden />
+            </label>
+            <button type="button" id="remove-logo-btn" class="btn-remove-logo hidden">로고 제거</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Panel: Live Preview -->
+      <section class="panel panel-right">
+        <div class="preview-header">
+          <h2>QR 코드 미리보기</h2>
+          <span class="live-status"><span class="dot"></span>실시간 생성 완료</span>
+        </div>
+
+        <div class="preview-stage">
+          <div class="qr-frame">
+            <canvas id="qr-canvas"></canvas>
+            <div id="qr-hidden-render" class="hidden" aria-hidden="true"></div>
+          </div>
+          <div id="data-preview" class="data-preview">https://github.com</div>
+        </div>
+
+        <div class="preview-actions">
+          <button type="button" id="download-btn" class="btn-download">
+            ⬇ PNG 이미지 다운로드
+          </button>
+          <div class="action-sub-row">
+            <button type="button" id="copy-img-btn" class="btn-sub">❐ 이미지 복사</button>
+            <button type="button" id="copy-data-btn" class="btn-sub">🔗 데이터 복사</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- History Drawer -->
+  <aside id="history-drawer" class="history-drawer hidden" aria-hidden="true">
+    <div class="drawer-header">
+      <h3>최근 생성 기록</h3>
+      <div class="drawer-actions">
+        <button type="button" id="clear-history-btn" class="btn-text-danger">전체 삭제</button>
+        <button type="button" id="close-history-btn" class="icon-btn">✕</button>
+      </div>
+    </div>
+    <ul id="history-list" class="history-list"></ul>
+  </aside>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
