@@ -3,11 +3,12 @@
   --bg-panel: rgba(20, 24, 38, 0.78);
   --bg-input: rgba(12, 15, 25, 0.75);
   --border: rgba(255, 255, 255, 0.09);
-  --border-focus: #8b5cf6;
+  --border-focus: #84cc16;
   --text-main: #f3f4f6;
   --text-muted: #9ca3af;
-  --accent-1: #7c3aed;
-  --accent-2: #ec4899;
+  --accent-1: #a3e635;
+  --accent-2: #10b981;
+  --accent-gradient: linear-gradient(135deg, #bef264 0%, #4ade80 50%, #059669 100%);
   --success: #10b981;
   --radius-lg: 18px;
   --radius-md: 12px;
@@ -68,7 +69,7 @@ body {
   align-items: center;
   justify-content: space-between;
   padding: 14px 20px;
-  background: var(--bg-panel);
+  background: linear-gradient(135deg, rgba(20, 28, 24, 0.85), rgba(16, 24, 22, 0.75));
   backdrop-filter: blur(16px);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -84,12 +85,12 @@ body {
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  background: var(--accent-gradient);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
-  box-shadow: 0 6px 18px rgba(124, 58, 237, 0.35);
+  color: #052e16;
+  box-shadow: 0 6px 18px rgba(101, 163, 13, 0.35);
 }
 
 .brand-title-row {
@@ -155,7 +156,7 @@ body {
 }
 
 .panel {
-  background: var(--bg-panel);
+  background: linear-gradient(135deg, rgba(20, 28, 24, 0.85), rgba(16, 24, 22, 0.75));
   backdrop-filter: blur(16px);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -191,9 +192,9 @@ body {
 }
 
 .tab.active {
-  background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
-  color: #fff;
-  box-shadow: 0 4px 12px rgba(236, 72, 153, 0.25);
+  background: var(--accent-gradient);
+  color: #052e16;
+  box-shadow: 0 4px 14px rgba(74, 222, 128, 0.35);
 }
 
 .tab-pane {
@@ -283,7 +284,7 @@ textarea:focus {
 
 .chip:hover {
   border-color: var(--border-focus);
-  background: rgba(139, 92, 246, 0.15);
+  background: rgba(132, 204, 22, 0.15);
 }
 
 .grid-2 {
@@ -333,7 +334,7 @@ textarea:focus {
 .preset-swatch.active,
 .preset-swatch:hover {
   transform: scale(1.1);
-  border-color: #a78bfa;
+  border-color: #a3e635;
 }
 
 .color-box {
@@ -369,7 +370,7 @@ input[type="color"] {
 .size-value {
   font-size: 0.8rem;
   font-weight: 700;
-  color: #a78bfa;
+  color: #a3e635;
 }
 
 input[type="range"] {
@@ -507,7 +508,7 @@ input[type="range"] {
   font-size: 0.95rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 8px 20px rgba(124, 58, 237, 0.3);
+  box-shadow: 0 8px 20px rgba(101, 163, 13, 0.3);
   transition: opacity 0.15s ease;
 }
 
@@ -597,7 +598,7 @@ input[type="range"] {
 
 .history-item-type {
   font-size: 0.72rem;
-  color: #a78bfa;
+  color: #a3e635;
   font-weight: 700;
 }
 
