@@ -122,11 +122,12 @@ function renderQR() {
   dataPreview.textContent = payload.replace(/\n/g, " · ");
 
   try {
-    // Enable UTF-8 encoding so Korean + English/numbers/spaces work reliably
-    qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+    // Convert UTF-8 string to 1-byte-per-char string so qrcode-generator encodes exact UTF-8 bytes
+    const utf8Bytes = new TextEncoder().encode(payload);
+    const binaryStr = Array.from(utf8Bytes, (b) => String.fromCharCode(b)).join("");
 
     const qr = qrcode(0, eccSelect.value || "M");
-    qr.addData(payload, "Byte");
+    qr.addData(binaryStr, "Byte");
     qr.make();
 
     const count = qr.getModuleCount();
