@@ -164,9 +164,9 @@
         <div class="mt-16">
           <div class="slider-header">
             <label class="field-label" for="size-slider">해상도 크기</label>
-            <span id="size-label" class="size-value">300 x 300 px</span>
+            <span id="size-label" class="size-value">320 x 320 px</span>
           </div>
-          <input type="range" id="size-slider" min="160" max="360" step="20" value="300" />
+          <input type="range" id="size-slider" min="160" max="640" step="40" value="320" />
         </div>
 
         <div class="mt-16">
@@ -195,7 +195,7 @@
       <section class="panel panel-right">
         <div class="preview-header">
           <h2>QR 코드 미리보기</h2>
-          <span class="live-status"><span class="dot"></span>실시간 생성 완료</span>
+          <span id="live-status" class="live-status"><span class="dot"></span>실시간 생성 완료</span>
         </div>
 
         <div class="preview-stage">
@@ -233,7 +233,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

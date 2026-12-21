@@ -442,6 +442,15 @@ input[type="range"] {
   box-shadow: 0 0 8px var(--success);
 }
 
+.live-status.error {
+  color: #f87171;
+}
+
+.live-status.error .dot {
+  background: #f87171;
+  box-shadow: 0 0 8px #f87171;
+}
+
 .preview-stage {
   display: flex;
   flex-direction: column;

@@ -32,8 +32,8 @@ const logoInput = document.getElementById("logo-input");
 const removeLogoBtn = document.getElementById("remove-logo-btn");
 
 const qrCanvas = document.getElementById("qr-canvas");
-const qrHiddenRender = document.getElementById("qr-hidden-render");
 const dataPreview = document.getElementById("data-preview");
+const liveStatus = document.getElementById("live-status");
 
 const downloadBtn = document.getElementById("download-btn");
 const copyImgBtn = document.getElementById("copy-img-btn");
@@ -50,11 +50,21 @@ const toast = document.getElementById("toast");
 let activeTab = "url";
 let logoImage = null;
 let currentPayload = "https://github.com";
+let hasValidQr = false;
 
 function showToast(message) {
   toast.textContent = message;
   toast.classList.add("show");
   setTimeout(() => toast.classList.remove("show"), 2200);
+}
+
+function setStatus(ok, text) {
+  liveStatus.classList.toggle("error", !ok);
+  liveStatus.innerHTML = `<span class="dot"></span>${text}`;
+}
+
+function escapeWifiField(str) {
+  return str.replace(/([\\;,:""])/g, "\\$1");
 }
 
 function getPayload() {
@@ -64,9 +74,9 @@ function getPayload() {
     return /^https?:\/\//i.test(val) ? val : `https://${val}`;
   }
   if (activeTab === "wifi") {
-    const ssid = wifiSsid.value.trim() || "MyWiFi";
+    const ssid = escapeWifiField(wifiSsid.value.trim() || "MyWiFi");
     const enc = wifiEnc.value;
-    const pass = wifiPass.value;
+    const pass = enc === "nopass" ? "" : escapeWifiField(wifiPass.value);
     return `WIFI:T:${enc};S:${ssid};P:${pass};;`;
   }
   if (activeTab === "vcard") {
@@ -89,8 +99,20 @@ function getPayload() {
   return textInput.value.trim() || "QR Studio PRO";
 }
 
+function clearCanvas(size) {
+  qrCanvas.width = size;
+  qrCanvas.height = size;
+  const ctx = qrCanvas.getContext("2d");
+  ctx.clearRect(0, 0, size, size);
+}
+
 function renderQR() {
-  if (typeof QRCode === "undefined") {
+  const size = Number(sizeSlider.value) || 320;
+
+  if (typeof qrcode === "undefined") {
+    hasValidQr = false;
+    clearCanvas(size);
+    setStatus(false, "라이브러리 로드 실패");
     showToast("QR 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하세요.");
     return;
   }
@@ -99,45 +121,62 @@ function renderQR() {
   currentPayload = payload;
   dataPreview.textContent = payload.replace(/\n/g, " · ");
 
-  const size = Number(sizeSlider.value) || 300;
-  const fg = fgColorInput.value;
-  const bg = bgColorInput.value;
-  const eccMap = {
-    L: QRCode.CorrectLevel.L,
-    M: QRCode.CorrectLevel.M,
-    Q: QRCode.CorrectLevel.Q,
-    H: QRCode.CorrectLevel.H,
-  };
+  try {
+    // Enable UTF-8 encoding so Korean + English/numbers/spaces work reliably
+    qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
 
-  qrHiddenRender.innerHTML = "";
-  new QRCode(qrHiddenRender, {
-    text: payload,
-    width: size,
-    height: size,
-    colorDark: fg,
-    colorLight: bg,
-    correctLevel: eccMap[eccSelect.value] || QRCode.CorrectLevel.M,
-  });
+    const qr = qrcode(0, eccSelect.value || "M");
+    qr.addData(payload, "Byte");
+    qr.make();
 
-  const sourceCanvas = qrHiddenRender.querySelector("canvas");
-  if (!sourceCanvas) return;
+    const count = qr.getModuleCount();
+    const quietZone = 4; // 4-module quiet zone around QR for reliable scanning & printing
+    const totalModules = count + quietZone * 2;
+    const cellSize = size / totalModules;
 
-  qrCanvas.width = size;
-  qrCanvas.height = size;
-  const ctx = qrCanvas.getContext("2d");
-  ctx.drawImage(sourceCanvas, 0, 0, size, size);
+    const fg = fgColorInput.value;
+    const bg = bgColorInput.value;
 
-  if (logoImage) {
-    const logoSize = Math.round(size * 0.22);
-    const pad = 6;
-    const x = Math.round((size - logoSize) / 2);
-    const y = Math.round((size - logoSize) / 2);
+    qrCanvas.width = size;
+    qrCanvas.height = size;
+    const ctx = qrCanvas.getContext("2d");
 
     ctx.fillStyle = bg;
-    ctx.beginPath();
-    ctx.roundRect(x - pad, y - pad, logoSize + pad * 2, logoSize + pad * 2, 10);
-    ctx.fill();
-    ctx.drawImage(logoImage, x, y, logoSize, logoSize);
+    ctx.fillRect(0, 0, size, size);
+
+    ctx.fillStyle = fg;
+    for (let row = 0; row < count; row++) {
+      for (let col = 0; col < count; col++) {
+        if (qr.isDark(row, col)) {
+          const x = Math.floor((col + quietZone) * cellSize);
+          const y = Math.floor((row + quietZone) * cellSize);
+          const w = Math.ceil((col + quietZone + 1) * cellSize) - x;
+          const h = Math.ceil((row + quietZone + 1) * cellSize) - y;
+          ctx.fillRect(x, y, w, h);
+        }
+      }
+    }
+
+    if (logoImage) {
+      const logoSize = Math.round(size * 0.2);
+      const pad = 6;
+      const x = Math.round((size - logoSize) / 2);
+      const y = Math.round((size - logoSize) / 2);
+
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(x - pad, y - pad, logoSize + pad * 2, logoSize + pad * 2, 10);
+      ctx.fill();
+      ctx.drawImage(logoImage, x, y, logoSize, logoSize);
+    }
+
+    hasValidQr = true;
+    setStatus(true, "실시간 생성 완료");
+  } catch (err) {
+    hasValidQr = false;
+    clearCanvas(size);
+    setStatus(false, "생성 실패 (데이터 길이 초과 등)");
+    showToast("QR 코드 생성에 실패했습니다. 입력 길이를 줄여보세요.");
   }
 }
 
@@ -150,6 +189,8 @@ function loadHistory() {
 }
 
 function saveToHistory(type, value) {
+  // Do not store Wi-Fi passwords in localStorage
+  if (type === "wifi") return;
   const items = loadHistory().filter((item) => item.value !== value);
   items.unshift({ type, value, time: Date.now() });
   const trimmed = items.slice(0, 15);
@@ -304,6 +345,10 @@ removeLogoBtn.addEventListener("click", () => {
 });
 
 downloadBtn.addEventListener("click", () => {
+  if (!hasValidQr) {
+    showToast("유효한 QR 코드가 없습니다.");
+    return;
+  }
   const link = document.createElement("a");
   link.download = `qr-studio-${Date.now()}.png`;
   link.href = qrCanvas.toDataURL("image/png");
@@ -313,6 +358,10 @@ downloadBtn.addEventListener("click", () => {
 });
 
 copyImgBtn.addEventListener("click", () => {
+  if (!hasValidQr) {
+    showToast("유효한 QR 코드가 없습니다.");
+    return;
+  }
   qrCanvas.toBlob(async (blob) => {
     if (!blob) return;
     try {
